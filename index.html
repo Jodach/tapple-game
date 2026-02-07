@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tapple-Style (J + A)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --muted:#7e8aa8;
+      --text:#e9efff;
+      --accent:#6aa9ff;
+      --good:#39d98a;
+      --bad:#ff5d5d;
+      --warn:#ffd166;
+      --btn:#1a2642;
+      --btn2:#223155;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(106,169,255,.18), transparent 50%),
+        radial-gradient(900px 600px at 90% 30%, rgba(57,217,138,.10), transparent 55%),
+        radial-gradient(900px 600px at 50% 95%, rgba(255,93,93,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 860px){
+      .wrap{ grid-template-columns:1fr; }
+      body{ padding:10px; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding:14px;
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+
+    /* Top status row */
+    .top{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+
+    .status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .pill{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      padding:7px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .turnline{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(106,169,255,.15);
+      flex:0 0 auto;
+    }
+    .dot.p2{
+      background: var(--good);
+      box-shadow: 0 0 0 4px rgba(57,217,138,.15);
+    }
+
+    /* Timer */
+    .timer{
+      flex: 0 1 320px;
+      width: min(320px, 100%);
+      font-family: var(--mono);
+      font-size: 22px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content:space-between;
+    }
+
+    .bar{
+      height:10px;
+      flex:1 1 auto;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      min-width: 120px;
+    }
+    .bar > div{
+      height:100%;
+      width:100%;
+      background: linear-gradient(90deg, var(--good), var(--warn), var(--bad));
+      transform-origin:left;
+      transform: scaleX(1);
+    }
+
+    @media (max-width: 520px){
+      .timer{
+        flex:1 1 100%;
+        width:100%;
+        font-size:20px;
+      }
+      .turnline{ width:100%; }
+      .status{ flex:1 1 100%; }
+    }
+
+    /* Category headline */
+    .big{
+      font-size: 26px;
+      margin: 8px 0 12px 0;
+      font-weight: 750;
+      letter-spacing: .2px;
+      line-height:1.15;
+    }
+    @media (max-width: 520px){
+      .big{ font-size: 22px; }
+    }
+
+    /* Letters */
+    .letters{
+      display:grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap:8px;
+    }
+    @media (max-width: 860px){
+      .letters{ grid-template-columns: repeat(9, 1fr); }
+    }
+    @media (max-width: 420px){
+      .letters{ grid-template-columns: repeat(7, 1fr); }
+    }
+
+    button.letter{
+      background: var(--btn);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 0;
+      font-weight: 800;
+      cursor:pointer;
+      transition: transform .06s ease, background .12s ease, opacity .12s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    button.letter:hover{ background: var(--btn2); }
+    button.letter:active{ transform: scale(.98); }
+    button.letter.used{
+      opacity:.28;
+      text-decoration: line-through;
+      background: rgba(255,255,255,.05);
+      cursor:not-allowed;
+    }
+    button.letter.disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      pointer-events:none;
+    }
+
+    /* Buttons */
+    .controls{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      background: rgba(106,169,255,.18);
+      border: 1px solid rgba(106,169,255,.30);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:800;
+      touch-action: manipulation;
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      font-weight:700;
+    }
+    .btn.danger{
+      background: rgba(255,93,93,.18);
+      border: 1px solid rgba(255,93,93,.30);
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    @media (max-width: 520px){
+      .btnrow > button{ flex: 1 1 100%; }
+    }
+
+    /* Settings */
+    .grid{
+      display:grid;
+      gap:10px;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 520px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    label{
+      font-size:12px;
+      color: var(--muted);
+      display:block;
+      margin-bottom:6px;
+    }
+    input, select, textarea{
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      padding:10px 10px;
+      border-radius: 12px;
+      outline:none;
+      width:100%;
+    }
+
+    .mini{ font-size:12px; color:var(--muted); }
+
+    .log{
+      margin-top:10px;
+      max-height:160px;
+      overflow:auto;
+      padding-right:6px;
+      font-size:13px;
+      color: var(--muted);
+    }
+    .log div{
+      padding:6px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.10);
+    }
+    @media (max-width: 520px){
+      .log{ max-height:120px; font-size:12px; }
+    }
+
+    .split{
+      display:flex;
+      gap:10px;
+    }
+    .split > button{ flex:1; }
+    @media (max-width: 520px){
+      .split{ flex-direction:column; }
+      .split > button{ width:100%; }
+    }
+
+    .ok{ color: rgba(57,217,138,.95); font-weight:800; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- GAME -->
+    <div class="card">
+      <h1>Tapple (J + A)</h1>
+
+      <div class="top">
+        <div class="status">
+          <div class="turnline">
+            <span class="dot" id="dot"></span>
+            <strong id="turnName">Player 1</strong>
+          </div>
+          <span class="pill" id="categoryPill">Category: —</span>
+          <span class="pill" id="roomPill">Room: —</span>
+          <span class="pill" id="connectedPill">Connected: 0/2</span>
+          <span class="pill" id="seatPill">You: —</span>
+          <span class="pill" id="gamePill">Not started</span>
+        </div>
+
+        <div class="timer" title="Timer">
+          <span id="timeText">—</span>
+          <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+        </div>
+      </div>
+
+      <div class="big" id="bigCategory">—</div>
+
+      <div class="letters" id="letters"></div>
+
+      <div class="controls">
+        <div class="btnrow">
+          <button class="btn secondary" id="shuffleBtn">New Category (P1)</button>
+          <button class="btn danger" id="resetBtn">Reset Letters (P1)</button>
+        </div>
+      </div>
+
+      <div class="log" id="log"></div>
+    </div>
+
+    <!-- SETUP -->
+    <div class="card">
+      <h1>Setup</h1>
+
+      <div class="grid">
+        <div>
+          <label>Player 1</label>
+          <input id="p1" value="Player 1" />
+        </div>
+        <div>
+          <label>Player 2</label>
+          <input id="p2" value="Player 2" />
+        </div>
+        <div>
+          <label>Seconds</label>
+          <select id="secs">
+            <option selected>10</option>
+            <option>15</option>
+            <option>20</option>
+            <option>30</option>
+            <option>45</option>
+            <option>60</option>
+          </select>
+        </div>
+        <div>
+          <label>Categories</label>
+          <select id="mode">
+            <option value="random" selected>Random</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Custom categories</label>
+        <textarea id="customCats" rows="6" placeholder="One per line"></textarea>
+      </div>
+
+      <div style="margin-top:14px;">
+        <h1 style="font-size:16px; margin:0 0 8px 0;">Room</h1>
+
+        <div class="grid">
+          <div>
+            <label>Code</label>
+            <input id="roomCode" placeholder="e.g. 7KQ2F9" />
+          </div>
+          <div class="split">
+            <button class="btn secondary" id="createRoomBtn">Create</button>
+            <button class="btn" id="joinRoomBtn">Join</button>
+          </div>
+        </div>
+
+        <div class="btnrow" style="margin-top:10px;">
+          <button class="btn secondary" id="copyLinkBtn">Copy invite link</button>
+          <button class="btn" id="startGameBtn">Start Game (P1)</button>
+        </div>
+
+        <div class="mini" style="margin-top:10px;" id="statusText">Status: not connected</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn" id="applyBtn" style="width:100%;">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDsq2RlH4FiGPj8UPuTl4oh4XHMAq55bmE",
+      authDomain: "tapple-game.firebaseapp.com",
+      databaseURL: "https://tapple-game-default-rtdb.firebaseio.com",
+      projectId: "tapple-game",
+      storageBucket: "tapple-game.firebasestorage.app",
+      messagingSenderId: "627814499232",
+      appId: "1:627814499232:web:14e0e0d95b6ef781d41ac5",
+      measurementId: "G-1QCY5RR77L"
+    };
+
+    const DEFAULT_CATEGORIES = [
+      "Animals","Countries","Foods","Movies","Sports","Famous People",
+      "Things in a kitchen","Things you find in a car","Jobs","Brands",
+      "Things in a classroom","Things you buy at a supermarket",
+      "Video game characters","TV shows","Musicians","Clothing items",
+      "Things at the beach","Things in a toolbox","Cities","Books",
+      "Apps","Things that are cold","Things that are hot",
+      "Things you plug in","Things with wheels","Things you wear on your head",
+      "Things you can smell","Things you can hear","Things that fly"
+    ];
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+    // UI
+    const lettersEl = document.getElementById("letters");
+    const logEl = document.getElementById("log");
+    const bigCategoryEl = document.getElementById("bigCategory");
+    const categoryPill = document.getElementById("categoryPill");
+    const roomPill = document.getElementById("roomPill");
+    const connectedPill = document.getElementById("connectedPill");
+    const seatPill = document.getElementById("seatPill");
+    const gamePill = document.getElementById("gamePill");
+    const timeText = document.getElementById("timeText");
+    const barFill = document.getElementById("barFill");
+    const turnNameEl = document.getElementById("turnName");
+    const dot = document.getElementById("dot");
+
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const p1Input = document.getElementById("p1");
+    const p2Input = document.getElementById("p2");
+    const secsSel = document.getElementById("secs");
+    const modeSel = document.getElementById("mode");
+    const customCats = document.getElementById("customCats");
+    const applyBtn = document.getElementById("applyBtn");
+
+    const roomCodeInput = document.getElementById("roomCode");
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const joinRoomBtn = document.getElementById("joinRoomBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const statusText = document.getElementById("statusText");
+
+    // Local
+    let local = {
+      mode: "random",
+      customList: [],
+      tick: null,
+      nowOffsetMs: 0
+    };
+
+    // Firebase
+    let app=null, db=null;
+    let roomRef=null, presenceSelfRef=null, presenceAllRef=null;
+    let currentRoom=null;
+    let mySeat=null; // 0/1 or null
+    let roomState=null;
+
+    function uiLog(msg){
+      const d = document.createElement("div");
+      const now = new Date();
+      const t = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+      d.textContent = `[${t}] ${msg}`;
+      logEl.prepend(d);
+    }
+
+    function setStatus(msg, ok=false){
+      statusText.textContent = "Status: " + msg;
+      statusText.className = ok ? "mini ok" : "mini";
+    }
+
+    function initFirebase(){
+      if(app) return;
+      app = firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+
+      // server time offset
+      db.ref(".info/serverTimeOffset").on("value", snap=>{
+        local.nowOffsetMs = snap.val() || 0;
+      });
+    }
+
+    function nowServerApprox(){
+      return Date.now() + (local.nowOffsetMs || 0);
+    }
+
+    function makeRoomCode(len = 6){
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for(let i=0;i<len;i++) out += chars[Math.floor(Math.random()*chars.length)];
+      return out;
+    }
+
+    function getClientId(){
+      let id = localStorage.getItem("tapple_client_id");
+      if(!id){
+        id = "c_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem("tapple_client_id", id);
+      }
+      return id;
+    }
+
+    function readRoomCodeFromURL(){
+      const url = new URL(window.location.href);
+      const code = (url.searchParams.get("room") || "").trim().toUpperCase();
+      return code || null;
+    }
+
+    function setURLRoom(code){
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", code);
+      history.replaceState({}, "", url.toString());
+    }
+
+    function getInviteLink(){
+      if(!currentRoom) return "";
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", currentRoom);
+      return url.toString();
+    }
+
+    async function copyInviteLink(){
+      const link = getInviteLink();
+      if(!link){ alert("Create or join a room first."); return; }
+      try{
+        await navigator.clipboard.writeText(link);
+        uiLog("Invite link copied.");
+      }catch{
+        prompt("Copy this link:", link);
+      }
+    }
+
+    function getCategoryList(){
+      if(local.mode === "custom" && local.customList.length) return local.customList;
+      return DEFAULT_CATEGORIES;
+    }
+
+    function pickRandomCategory(){
+      const list = getCategoryList();
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function updateConnectedPill(count){
+      const safe = Math.max(0, Math.min(2, count || 0));
+      connectedPill.textContent = `Connected: ${safe}/2`;
+    }
+
+    function updateSeatPill(){
+      seatPill.textContent = mySeat === 0 ? "You: P1" : (mySeat === 1 ? "You: P2" : "You: Spectator");
+    }
+
+    function updateGamePill(){
+      gamePill.textContent = (roomState && roomState.gameStarted) ? "Started" : "Not started";
+    }
+
+    function setTurnUI(turn){
+      const t = (turn ?? 0) % 2;
+      const name = (roomState?.players && roomState.players[t]) ? roomState.players[t] : (t===0?"Player 1":"Player 2");
+      turnNameEl.textContent = name;
+      dot.className = "dot" + (t === 1 ? " p2" : "");
+    }
+
+    function setCategoryUI(cat){
+      bigCategoryEl.textContent = cat || "—";
+      categoryPill.textContent = `Category: ${cat || "—"}`;
+    }
+
+    function computeRemaining(){
+      if(!roomState) return 0;
+      const spt = Number(roomState.secondsPerTurn || 10);
+      if(!roomState.gameStarted) return spt;
+
+      const startedAt = Number(roomState.turnStartedAt || 0);
+      if(!startedAt) return spt;
+
+      const elapsedSec = Math.floor((nowServerApprox() - startedAt) / 1000);
+      return Math.max(0, spt - elapsedSec);
+    }
+
+    function updateTimerUI(){
+      if(!roomState){
+        timeText.textContent = "—";
+        barFill.style.transform = "scaleX(0)";
+        return;
+      }
+      const spt = Number(roomState.secondsPerTurn || 10);
+      const rem = computeRemaining();
+      timeText.textContent = String(rem);
+      const ratio = Math.max(0, Math.min(1, rem / Math.max(1, spt)));
+      barFill.style.transform = `scaleX(${ratio})`;
+    }
+
+    function isMyTurn(){
+      if(mySeat === null) return false;
+      if(!roomState || !roomState.gameStarted) return false;
+      return (roomState.turn % 2) === mySeat;
+    }
+
+    function canUseControlsP1(){
+      return mySeat === 0;
+    }
+
+    function renderLetters(){
+      lettersEl.innerHTML = "";
+      const usedArr = Array.isArray(roomState?.used) ? roomState.used : [];
+      const usedSet = new Set(usedArr);
+      const started = !!roomState?.gameStarted;
+      const myTurn = isMyTurn();
+
+      for(const ch of ALPHABET){
+        const b = document.createElement("button");
+        b.className = "letter";
+        b.textContent = ch;
+
+        if(usedSet.has(ch)) b.classList.add("used");
+
+        const disabled = !started || !myTurn || usedSet.has(ch) || mySeat === null;
+        if(disabled) b.classList.add("disabled");
+
+        b.addEventListener("click", ()=> handleLetterClick(ch));
+        lettersEl.appendChild(b);
+      }
+    }
+
+    function stopLocalTick(){
+      if(local.tick) clearInterval(local.tick);
+      local.tick = null;
+    }
+
+    function startLocalTick(){
+      stopLocalTick();
+      local.tick = setInterval(()=>{
+        if(!roomState) return;
+        updateTimerUI();
+
+        if(roomState.gameStarted && isMyTurn() && computeRemaining() <= 0){
+          endGameOnTimeout();
+        }
+      }, 250);
+    }
+
+    function roomPath(code){ return `rooms/${code}`; }
+    function presencePath(code){ return `presence/${code}`; }
+
+    function cleanupListeners(){
+      if(roomRef) roomRef.off();
+      if(presenceSelfRef) presenceSelfRef.off();
+      if(presenceAllRef) presenceAllRef.off();
+      roomRef = null;
+      presenceSelfRef = null;
+      presenceAllRef = null;
+    }
+
+    async function claimSeat(code){
+      const clientId = getClientId();
+      const stored = localStorage.getItem(`tapple_seat_${code}`);
+      const preferred = stored !== null ? Number(stored) : null;
+
+      async function tryClaim(seat){
+  const seatRef = db.ref(`${roomPath(code)}/seats/${seat}`);
+
+  const res = await seatRef.transaction(
+    (cur) => {
+      if (cur === null) return clientId;   // claim if free
+      if (cur === clientId) return cur;    // keep if already yours
+      return;                              // abort if taken
+    },
+    null,          // onComplete (optional)
+    false          // applyLocally
+  );
+
+  return !!(res && res.committed);
+}
+
+
+      if(preferred === 0 || preferred === 1){
+        if(await tryClaim(preferred)){
+          mySeat = preferred;
+          localStorage.setItem(`tapple_seat_${code}`, String(mySeat));
+          return mySeat;
+        }
+      }
+
+      if(await tryClaim(0)){
+        mySeat = 0;
+        localStorage.setItem(`tapple_seat_${code}`, "0");
+        return mySeat;
+      }
+      if(await tryClaim(1)){
+        mySeat = 1;
+        localStorage.setItem(`tapple_seat_${code}`, "1");
+        return mySeat;
+      }
+
+      mySeat = null;
+      localStorage.removeItem(`tapple_seat_${code}`);
+      return null;
+    }
+
+    function setupPresence(code){
+      const clientId = getClientId();
+
+      presenceSelfRef = db.ref(`${presencePath(code)}/${clientId}`);
+      presenceSelfRef.onDisconnect().remove();
+      presenceSelfRef.set({
+        joinedAt: firebase.database.ServerValue.TIMESTAMP,
+        seat: mySeat
+      });
+
+      presenceAllRef = db.ref(presencePath(code));
+      presenceAllRef.on("value", snap => {
+        const val = snap.val() || {};
+        updateConnectedPill(Object.keys(val).length);
+      });
+    }
+
+    function listenRoom(code){
+      roomRef = db.ref(roomPath(code));
+      roomRef.on("value", snap => {
+        const data = snap.val();
+        if(!data){
+          setStatus("room not found", false);
+          return;
+        }
+        roomState = data.state || data;
+        setStatus("connected", true);
+
+        roomPill.textContent = `Room: ${code}`;
+        updateSeatPill();
+        updateGamePill();
+
+        setCategoryUI(roomState.category || "—");
+        setTurnUI(roomState.turn || 0);
+
+        shuffleBtn.disabled = !canUseControlsP1() || !roomState.gameStarted;
+        resetBtn.disabled = !canUseControlsP1() || !roomState.gameStarted;
+        startGameBtn.disabled = !canUseControlsP1();
+
+        renderLetters();
+        updateTimerUI();
+      });
+    }
+
+    async function createRoom(){
+  initFirebase();
+
+  const code = makeRoomCode();
+  currentRoom = code;
+
+  roomCodeInput.value = code;
+  roomPill.textContent = `Room: ${code}`;
+  setURLRoom(code);
+
+  cleanupListeners();
+
+  try{
+    // 1) CREATE ROOM (state only - seats will be created by transactions)
+    await db.ref(roomPath(code)).set({
+      state: {
+        players: ["Player 1", "Player 2"],
+        secondsPerTurn: 10,
+        used: [],
+        category: "—",
+        turn: 0,
+        gameStarted: false,
+        turnStartedAt: 0
+      }
+    });
+
+    uiLog(`Room created: ${code}`);
+    setStatus("room created", true);
+
+  } catch (err){
+    console.error("ROOM CREATE FAILED:", err);
+    alert(`Room create failed:\n${err?.code || ""}\n${err?.message || err}`);
+    setStatus("create failed", false);
+    return;
+  }
+
+  try{
+    // 2) AUTO JOIN
+    await joinRoom(code);
+  } catch (err){
+    console.error("AUTO JOIN FAILED:", err);
+    alert(`Room created but auto-join failed:\n${err?.code || ""}\n${err?.message || err}`);
+    setStatus("created (join failed)", false);
+  }
+}
+
+    async function joinRoom(code){
+      initFirebase();
+
+      const clean = (code || "").trim().toUpperCase();
+      if(!clean){ alert("Enter a room code."); return; }
+
+      currentRoom = clean;
+      setURLRoom(clean);
+      cleanupListeners();
+
+      await claimSeat(clean);
+      updateSeatPill();
+
+      if(mySeat === null){
+  uiLog("⚠️ Seat claim failed. You are Spectator. Check DB rules.");
+  alert("Seat claim failed (Spectator). Fix Realtime DB Rules to allow read/write.");
+}
+
+      setupPresence(clean);
+      listenRoom(clean);
+
+      roomCodeInput.value = clean;
+      roomPill.textContent = `Room: ${clean}`;
+      setStatus("creating...", true);
+      uiLog(`Joined: ${clean}`);
+
+      startLocalTick();
+    }
+
+    function applySettings(){
+      local.mode = modeSel.value;
+      local.customList = customCats.value.split("\n").map(s=>s.trim()).filter(Boolean);
+
+      const p1 = (p1Input.value || "Player 1").trim();
+      const p2 = (p2Input.value || "Player 2").trim();
+      const spt = parseInt(secsSel.value, 10) || 10;
+
+      uiLog("Settings applied.");
+
+      if(currentRoom && canUseControlsP1()){
+        db.ref(`${roomPath(currentRoom)}/state`).update({
+          players: [p1, p2],
+          secondsPerTurn: spt
+        });
+      }
+    }
+
+    async function startGame(){
+      if(!currentRoom){ alert("Create or join a room first."); return; }
+      if(!canUseControlsP1()){ uiLog("Only P1 can start."); return; }
+
+      const newCat = pickRandomCategory();
+      await db.ref(`${roomPath(currentRoom)}/state`).update({
+        gameStarted: true,
+        used: [],
+        category: newCat,
+        turn: 0,
+        turnStartedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+
+      uiLog("Game started.");
+    }
+
+    async function newCategory(){
+      if(!currentRoom){ alert("Create or join a room first."); return; }
+      if(!canUseControlsP1()) return;
+      if(!roomState?.gameStarted) return;
+
+      await db.ref(`${roomPath(currentRoom)}/state`).update({ category: pickRandomCategory() });
+      uiLog("Category changed.");
+    }
+
+    async function resetLetters(){
+      if(!currentRoom){ alert("Create or join a room first."); return; }
+      if(!canUseControlsP1()) return;
+      if(!roomState?.gameStarted) return;
+
+      await db.ref(`${roomPath(currentRoom)}/state`).update({ used: [] });
+      uiLog("Letters reset.");
+    }
+
+    async function handleLetterClick(letter){
+      if(!currentRoom) return;
+      if(mySeat === null) return;
+      if(!roomState?.gameStarted) return;
+      if(!isMyTurn()) return;
+
+      const stRef = db.ref(`${roomPath(currentRoom)}/state`);
+      const seat = mySeat;
+
+      await stRef.transaction(cur => {
+        if(!cur || !cur.gameStarted) return cur;
+
+        const turn = Number(cur.turn || 0) % 2;
+        if(turn !== seat) return;
+
+        const used = Array.isArray(cur.used) ? cur.used.slice() : [];
+        if(used.includes(letter)) return;
+
+        used.push(letter);
+
+        const allUsedNow = used.length >= ALPHABET.length;
+        const nextUsed = allUsedNow ? [] : used;
+
+        const nextTurn = (turn + 1) % 2;
+
+        return {
+          ...cur,
+          used: nextUsed,
+          turn: nextTurn,
+          turnStartedAt: firebase.database.ServerValue.TIMESTAMP
+        };
+      }, null, false);
+    }
+
+    async function endGameOnTimeout(){
+      if(!currentRoom || mySeat === null) return;
+      if(!roomState?.gameStarted) return;
+      if(!isMyTurn()) return;
+      if(computeRemaining() > 0) return;
+
+      const stRef = db.ref(`${roomPath(currentRoom)}/state`);
+      const seat = mySeat;
+
+      await stRef.transaction(cur => {
+        if(!cur || !cur.gameStarted) return cur;
+
+        const turn = Number(cur.turn || 0) % 2;
+        if(turn !== seat) return;
+
+        const spt = Number(cur.secondsPerTurn || 10);
+        const startedAt = Number(cur.turnStartedAt || 0);
+        if(!startedAt) return;
+
+        const elapsedSec = Math.floor((nowServerApprox() - startedAt) / 1000);
+        if(elapsedSec < spt) return;
+
+        return { ...cur, gameStarted: false };
+      }, {applyLocally:false});
+    }
+
+    // Wiring
+    applyBtn.addEventListener("click", applySettings);
+    createRoomBtn.addEventListener("click", createRoom);
+    joinRoomBtn.addEventListener("click", ()=> joinRoom(roomCodeInput.value));
+    copyLinkBtn.addEventListener("click", copyInviteLink);
+
+    startGameBtn.addEventListener("click", startGame);
+    shuffleBtn.addEventListener("click", newCategory);
+    resetBtn.addEventListener("click", resetLetters);
+
+    document.addEventListener("keydown", (e)=>{
+      const key = e.key.toUpperCase();
+      if(ALPHABET.includes(key)){
+        handleLetterClick(key);
+      }
+    });
+
+    // Init
+    function init(){
+      initFirebase();
+      setStatus("not connected", false);
+      updateConnectedPill(0);
+
+      roomState = {
+        players: ["Player 1","Player 2"],
+        secondsPerTurn: 10,
+        used: [],
+        category: "—",
+        turn: 0,
+        gameStarted: false,
+        turnStartedAt: 0
+      };
+
+      setCategoryUI("—");
+      setTurnUI(0);
+      updateGamePill();
+      updateSeatPill();
+      renderLetters();
+      updateTimerUI();
+      startLocalTick();
+
+      const urlRoom = readRoomCodeFromURL();
+      if(urlRoom){
+        joinRoom(urlRoom);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
